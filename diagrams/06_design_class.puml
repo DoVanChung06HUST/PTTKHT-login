@@ -1,0 +1,91 @@
+@startuml
+!include common.iuml
+skinparam classAttributeIconSize 0
+hide empty members
+hide circle
+class LoginForm <<boundary>> {
+  - username : StringVar
+  - password : StringVar
+  - message : StringVar
+  + submit() : void
+}
+class MainScreen <<boundary>> {
+  - token : str
+}
+class LoginController <<control>> {
+  + MAX_FAILED_ATTEMPTS : int = 5
+  + LOCK_DURATION = 15 phút
+  + SESSION_TIMEOUT = 30 phút
+  + login(username : str, password : str) : LoginResult
+  + logout(token : str) : void
+  + validate_session(token : str) : Session
+  - _handle_wrong_password(acc : Account, now) : LoginResult
+}
+class PasswordHasher {
+  + new_salt() : str
+  + hash(password : str, salt : str) : str
+  + verify(password, salt, expected_hash) : bool
+}
+class Account <<entity>> {
+  + id : int
+  + username : str
+  + password_hash : str
+  + salt : str
+  + full_name : str
+  + status : AccountStatus
+  + failed_attempts : int
+  + locked_until : datetime
+  + is_disabled() : bool
+  + is_temporarily_locked(now) : bool
+}
+class Session <<entity>> {
+  + token : str
+  + account_id : int
+  + created_at : datetime
+  + expires_at : datetime
+  + is_expired(now) : bool
+}
+class LoginResult {
+  + status : LoginStatus
+  + message : str
+  + session : Session
+  + account : Account
+  + ok() : bool
+}
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+}
+enum LoginStatus {
+  SUCCESS
+  EMPTY_INPUT
+  INVALID_CREDENTIALS
+  LOCKED
+  DISABLED
+}
+class AccountRepository {
+  + find_by_username(username : str) : Account
+  + update_login_state(acc : Account) : void
+}
+class SessionRepository {
+  + save(s : Session) : void
+  + find(token : str) : Session
+  + delete(token : str) : void
+}
+class LoginLogRepository {
+  + add(account_id, username, time, success, reason) : void
+}
+LoginForm --> LoginController
+MainScreen --> LoginController
+LoginController --> AccountRepository
+LoginController --> SessionRepository
+LoginController --> LoginLogRepository
+LoginController --> PasswordHasher
+LoginController ..> LoginResult : <<create>>
+LoginResult o-- Session
+LoginResult o-- Account
+LoginResult --> LoginStatus
+Account --> AccountStatus
+AccountRepository ..> Account
+SessionRepository ..> Session
+@enduml

@@ -1,0 +1,16 @@
+@startuml
+!include common.iuml
+actor "Người dùng" as U
+actor "Quản trị viên" as A
+U <|-- A
+rectangle "Hệ thống" {
+  usecase "Đăng nhập" as UC1
+  usecase "Đăng xuất" as UC2
+  usecase "Sử dụng chức năng\nnghiệp vụ" as UC3
+  usecase "Quản lý tài khoản" as UC4
+}
+U -- UC1
+U -- UC2
+U -- UC3
+A -- UC4
+@enduml

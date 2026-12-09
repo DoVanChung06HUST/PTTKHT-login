@@ -1,0 +1,45 @@
+@startuml
+!include common.iuml
+hide empty members
+hide circle
+skinparam classAttributeIconSize 0
+class LoginForm <<boundary>> {
+  tênĐăngNhập
+  mậtKhẩu
+  nhậpThôngTin()
+  hiểnThịThôngBáo()
+}
+class MainScreen <<boundary>> {
+  hiểnThị()
+}
+class LoginController <<control>> {
+  đăngNhập(tên, mậtKhẩu)
+  kiểmTraDữLiệuNhập()
+  xácThực()
+  xửLýNhậpSai()
+}
+class "TàiKhoản" as Account <<entity>> {
+  tênĐăngNhập
+  mậtKhẩuĐãBăm
+  trạngThái
+  sốLầnSai
+  khóaĐến
+}
+class "PhiênLàmViệc" as Session <<entity>> {
+  mãPhiên
+  thờiĐiểmTạo
+  hếtHạnLúc
+}
+class "NhậtKýĐăngNhập" as Log <<entity>> {
+  thờiĐiểm
+  kếtQuả
+  lýDo
+}
+LoginForm --> LoginController
+LoginController --> MainScreen
+LoginController --> Account
+LoginController --> Session
+LoginController --> Log
+Account "1" -- "0..*" Session
+Account "0..1" -- "0..*" Log
+@enduml

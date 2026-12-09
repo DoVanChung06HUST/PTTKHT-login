@@ -1,0 +1,48 @@
+@startuml
+!include common.iuml
+|Người dùng|
+start
+:Chọn chức năng Đăng nhập;
+|Hệ thống|
+:Hiển thị form đăng nhập;
+|Người dùng|
+repeat
+  :Nhập tên đăng nhập, mật khẩu;
+  :Nhấn "Đăng nhập";
+  |Hệ thống|
+  if (Thông tin để trống?) then (có)
+    :Thông báo nhập đủ thông tin;
+  else (không)
+    :Tìm tài khoản theo tên đăng nhập;
+    if (Tài khoản tồn tại?) then (không)
+      :Ghi nhật ký thất bại;
+      :Thông báo "Tên đăng nhập hoặc\nmật khẩu không đúng";
+    else (có)
+      if (Bị vô hiệu hóa\nhoặc đang tạm khóa?) then (có)
+        :Thông báo trạng thái tài khoản;
+        stop
+      else (không)
+        if (Mật khẩu đúng?) then (có)
+            :Đặt lại số lần sai = 0;
+            :Tạo phiên làm việc;
+            :Ghi nhật ký thành công;
+            :Hiển thị màn hình chính;
+            stop
+          else (không)
+            :Tăng số lần sai;
+            if (Số lần sai >= 5?) then (có)
+              :Khóa tài khoản 15 phút;
+              :Thông báo tài khoản bị tạm khóa;
+              stop
+            else (không)
+              :Thông báo "Tên đăng nhập hoặc\nmật khẩu không đúng";
+            endif
+          endif
+      endif
+    endif
+  endif
+  |Người dùng|
+repeat while (Nhập lại?) is (có)
+-> không;
+stop
+@enduml

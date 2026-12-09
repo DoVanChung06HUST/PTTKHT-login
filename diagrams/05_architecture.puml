@@ -1,0 +1,23 @@
+@startuml
+!include common.iuml
+skinparam packageStyle rectangle
+package "Tầng giao diện (Presentation)" {
+  [LoginForm] as LF
+  [MainScreen] as MS
+}
+package "Tầng nghiệp vụ (Business)" {
+  [LoginController] as LC
+  [PasswordHasher] as PH
+  [Account, Session, LoginResult] as EN
+}
+package "Tầng dữ liệu (Data Access)" {
+  [AccountRepository\nSessionRepository\nLoginLogRepository] as RP
+}
+database "SQLite\nlogin.db" as DB
+LF ..> LC
+MS ..> LC
+LC ..> PH
+LC ..> EN
+LC ..> RP
+RP ..> DB
+@enduml

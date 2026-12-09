@@ -1,0 +1,29 @@
+@startuml
+!include common.iuml
+autonumber
+actor "Người dùng" as U
+boundary ":LoginForm" as F
+control ":LoginController" as C
+entity ":TàiKhoản" as A
+entity ":PhiênLàmViệc" as S
+entity ":NhậtKýĐăngNhập" as L
+boundary ":MainScreen" as M
+U -> F : nhập tên đăng nhập, mật khẩu
+F -> C : đăngNhập(tên, mậtKhẩu)
+C -> C : kiểmTraDữLiệuNhập()
+C -> A : tìm theo tên đăng nhập
+A --> C : tài khoản
+C -> A : kiểm tra trạng thái, mật khẩu
+alt hợp lệ
+  C -> A : đặt lại số lần sai
+  C -> S ** : tạo phiên
+  C -> L : ghi nhật ký thành công
+  C -> M : hiển thị
+  M --> U : màn hình chính
+else không hợp lệ
+  C -> A : tăng số lần sai / khóa
+  C -> L : ghi nhật ký thất bại
+  C --> F : thông báo lỗi
+  F --> U : hiển thị thông báo
+end
+@enduml

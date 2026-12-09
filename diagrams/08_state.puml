@@ -1,0 +1,14 @@
+@startuml
+!include common.iuml
+hide empty description
+state "Hoạt động\n(sốLầnSai = n < 5)" as HoatDong
+state "Tạm khóa" as TamKhoa
+state "Vô hiệu hóa" as VoHieu
+[*] --> HoatDong
+HoatDong --> HoatDong : nhập sai [n + 1 < 5] / n = n + 1
+HoatDong --> HoatDong : đăng nhập đúng / n = 0
+HoatDong --> TamKhoa : nhập sai [n + 1 = 5] / khóaĐến = now + 15'
+TamKhoa --> HoatDong : [now >= khóaĐến]
+HoatDong --> VoHieu : quản trị viên vô hiệu hóa
+VoHieu --> HoatDong : quản trị viên kích hoạt
+@enduml

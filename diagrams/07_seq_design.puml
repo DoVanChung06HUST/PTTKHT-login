@@ -1,0 +1,47 @@
+@startuml
+!include common.iuml
+autonumber
+actor "Người dùng" as U
+boundary ":LoginForm" as F
+control ":LoginController" as C
+participant ":AccountRepository" as AR
+participant ":PasswordHasher" as H
+participant ":SessionRepository" as SR
+participant ":LoginLogRepository" as LR
+U -> F : nhập username, password; nhấn Đăng nhập
+F -> C : login(username, password)
+activate C
+break username hoặc password rỗng
+  C --> F : LoginResult(EMPTY_INPUT)
+end
+C -> AR : find_by_username(username)
+AR --> C : acc : Account
+alt acc = null
+  C -> LR : add(null, username, now, false, "USER_NOT_FOUND")
+  C --> F : LoginResult(INVALID_CREDENTIALS)
+else acc.is_disabled()
+  C --> F : LoginResult(DISABLED)
+else acc.is_temporarily_locked(now)
+  C --> F : LoginResult(LOCKED)
+else
+  C -> H : verify(password, acc.salt, acc.password_hash)
+  H --> C : kq : bool
+  alt kq = true
+    C -> AR : update_login_state(acc) [failed_attempts = 0]
+    C -> SR : save(Session(token, acc.id, now, now + 30'))
+    C -> LR : add(acc.id, username, now, true, "OK")
+    C --> F : LoginResult(SUCCESS, session, acc)
+    F -> F : chuyển sang MainScreen
+  else kq = false
+    C -> C : acc.failed_attempts += 1
+    opt failed_attempts >= 5
+      C -> C : acc.locked_until = now + 15'
+    end
+    C -> AR : update_login_state(acc)
+    C -> LR : add(acc.id, username, now, false, lý do)
+    C --> F : LoginResult(INVALID_CREDENTIALS hoặc LOCKED)
+  end
+end
+deactivate C
+F --> U : hiển thị kết quả
+@enduml
